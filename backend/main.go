@@ -191,16 +191,19 @@ func main() {
 	http.HandleFunc("/poker/evaluate-hand", evaluateHandHandler(pokerGrpcClient))
 	http.HandleFunc("/poker/compare-hands", compareHandsHandler(pokerGrpcClient))
 	http.HandleFunc("/poker/calculate-probability", calculateProbabilityHandler(pokerGrpcClient))
-
+	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "OK")
+	})
 	fmt.Printf("REST API (gRPC gateway) starting on port %s\n", httpPort)
 	fmt.Println("REST endpoints (calling gRPC internally):")
 	fmt.Println("  Temperature Converter:")
-	fmt.Println("    POST http://localhost:8080/convert")
-	fmt.Println("    POST http://localhost:8080/convert-fahrenheit")
+	fmt.Println("    POST http://localhost:8090/convert")
+	fmt.Println("    POST http://localhost:8090/convert-fahrenheit")
 	fmt.Println("  Poker Evaluator:")
-	fmt.Println("    POST http://localhost:8080/poker/evaluate-hand")
-	fmt.Println("    POST http://localhost:8080/poker/compare-hands")
-	fmt.Println("    POST http://localhost:8080/poker/calculate-probability")
+	fmt.Println("    POST http://localhost:8090/poker/evaluate-hand")
+	fmt.Println("    POST http://localhost:8090/poker/compare-hands")
+	fmt.Println("    POST http://localhost:8090/poker/calculate-probability")
 
 	if err := http.ListenAndServe(httpPort, nil); err != nil {
 		log.Fatalf("Failed to serve HTTP: %v", err)

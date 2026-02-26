@@ -9,111 +9,35 @@ void main() {
 class PokerCalculatorApp extends StatelessWidget {
   const PokerCalculatorApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF00C2A8);   // soft teal accent
-    const backgroundColor = Color(0xFF0F1E1B); // deep dark green
-    const surfaceColor = Color(0xFF162A26);    // card surface
-    const inputFillColor = Color(0xFF1C3530);
+ @override
+Widget build(BuildContext context) {
+  return MaterialApp(
+    title: 'Royal Odds',
+    debugShowCheckedModeBanner: false,
 
-    return MaterialApp(
-      title: 'Poker Calculator',
-      debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
+    themeMode: ThemeMode.system,
 
-        scaffoldBackgroundColor: backgroundColor,
-
-        colorScheme: const ColorScheme.dark(
-          primary: primaryColor,
-          secondary: primaryColor,
-          surface: surfaceColor,
-        ),
-
-        // 🧾 AppBar
-        appBarTheme: const AppBarTheme(
-          backgroundColor: backgroundColor,
-          elevation: 0,
-          centerTitle: true,
-          titleTextStyle: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1,
-          ),
-        ),
-
-        // 🃏 Cards
-        cardTheme: CardThemeData(
-          color: surfaceColor,
-          elevation: 4,
-          shadowColor: Colors.black38,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-        ),
-
-        // 🎯 Buttons (clean modern style)
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: primaryColor,
-            foregroundColor: Colors.black,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 16,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            textStyle: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-
-        // ✨ Inputs
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: inputFillColor,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(
-              color: primaryColor,
-              width: 1.8,
-            ),
-          ),
-        ),
-
-        // 🖋 Typography
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-          ),
-          titleLarge: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-          bodyLarge: TextStyle(
-            fontSize: 16,
-            height: 1.4,
-          ),
-        ),
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF6A0DAD), // deep purple
+        brightness: Brightness.light,
       ),
-      home: const PokerCalculatorPage(),
-    );
-  }
+      scaffoldBackgroundColor: const Color(0xFFF5F3FF),
+    ),
+
+    darkTheme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF7C3AED), // vibrant purple
+        brightness: Brightness.dark,
+      ),
+      scaffoldBackgroundColor: const Color(0xFF0F0F1A), // deep modern dark
+    ),
+
+    home: const PokerCalculatorPage(),
+  );
+}
 }
 
 class PokerCalculatorPage extends StatefulWidget {
@@ -128,21 +52,19 @@ class _PokerCalculatorPageState extends State<PokerCalculatorPage>
   late TabController _tabController;
 
   // Get API URL
-  // This uses build-time configuration via --dart-define=API_URL=...
-  // The deployment script rebuilds the frontend with the correct backend URL
-  String get _apiUrl {
-    // Get API URL from build-time environment variable
-    // Set during Docker build with: --build-arg API_URL=...
-    // Which becomes: --dart-define=API_URL=...
-    const apiUrl = String.fromEnvironment('API_URL', defaultValue: '');
-    if (apiUrl.isNotEmpty) {
-      return apiUrl;
-    }
-    
-    // Fallback to localhost for local development
-    return 'http://localhost:8080';
+ String get _apiUrl {
+  const apiUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: '',
+  );
+
+  if (apiUrl.isNotEmpty) {
+    return apiUrl;
   }
 
+  // When deployed behind Ingress, use relative path
+  return '';
+}
   @override
   void initState() {
     super.initState();
@@ -159,29 +81,20 @@ class _PokerCalculatorPageState extends State<PokerCalculatorPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-    title: const Text(
-    'Poker Calculator',
+       centerTitle: true,
+  title: const Text(
+    '♠ Royal Odds',
     style: TextStyle(
       fontWeight: FontWeight.bold,
-      color: Colors.white, // 👈 change to whatever color you want
     ),
   ),
         bottom: TabBar(
           controller: _tabController,
-         tabs: const [
-  Tab(
-    text: 'Evaluate',
-    icon: Icon(Icons.style), // cleaner, card-like icon
-  ),
-  Tab(
-    text: 'Compare',
-    icon: Icon(Icons.swap_horiz), // better than compare_arrows
-  ),
-  Tab(
-    text: 'Probability',
-    icon: Icon(Icons.pie_chart_outline), // more visual than calculate
-  ),
-],
+          tabs: const [
+            Tab(text: 'Evaluate Hand', icon: Icon(Icons.assessment)),
+            Tab(text: 'Compare Hands', icon: Icon(Icons.compare_arrows)),
+            Tab(text: 'Probability', icon: Icon(Icons.calculate)),
+          ],
         ),
       ),
       body: TabBarView(
@@ -351,7 +264,7 @@ class _EvaluateHandTabState extends State<EvaluateHandTab> {
                 child: TextField(
                   controller: _holeCard1Controller,
                   decoration: const InputDecoration(
-                    labelText: 'Card 1 (e.g., HA)',
+                    labelText: 'Card 1 (e.g., CT)',
                     border: OutlineInputBorder(),
                   ),
                   textCapitalization: TextCapitalization.characters,
@@ -648,13 +561,7 @@ class _CompareHandsTabState extends State<CompareHandsTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-  'Player 1 Hole Cards:',
-  style: TextStyle(
-    fontWeight: FontWeight.bold,
-    color: Colors.black,
-  ),
-),
+                  const Text('Player 1 Hole Cards:', style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -693,13 +600,7 @@ class _CompareHandsTabState extends State<CompareHandsTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-const Text(
-  'Player 2 Hole Cards:',
-  style: TextStyle(
-    fontWeight: FontWeight.bold,
-    color: Colors.black,
-  ),
-),
+                  const Text('Player 2 Hole Cards:', style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -825,157 +726,139 @@ const Text(
        if (_result != null) ...[
   const SizedBox(height: 24),
 
-  const Text(
-    'Results:',
-    style: TextStyle(
-      fontSize: 18,
-      fontWeight: FontWeight.bold,
-    ),
-  ),
-
-  const SizedBox(height: 16),
-
-  Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-
-      // 🔵 PLAYER 1
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: _result!['winner'] == 1
-                ? Colors.green.shade600
-                : Colors.blue.shade100,
-            borderRadius: BorderRadius.circular(8),
+  Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Results:',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+
+          const SizedBox(height: 16),
+
+          Row(
             children: [
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Player 1',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+              // PLAYER 1
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: _result!['winner'] == 1
+                        ? Colors.green.shade100
+                        : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: _result!['winner'] == 1
+                          ? Colors.green
+                          : Colors.grey,
+                      width: 2,
                     ),
                   ),
-                  if (_result!['winner'] == 1)
-                    const Text(
-                      'WINNER',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'Player 1',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const Spacer(),
+                          if (_result!['winner'] == 1)
+                            const Icon(Icons.emoji_events,
+                                color: Colors.green, size: 18),
+                        ],
                       ),
+                      const SizedBox(height: 8),
+                      Text(
+                          'Hand: ${_result!['player1_hand']['best_hand']}'),
+                      Text(
+                          'Value: ${_result!['player1_hand']['hand_value']}'),
+                      Text(
+                          'Cards: ${(_result!['player1_hand']['best_five_cards'] as List).join(', ')}'),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              // PLAYER 2
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: _result!['winner'] == 2
+                        ? Colors.green.shade100
+                        : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: _result!['winner'] == 2
+                          ? Colors.green
+                          : Colors.grey,
+                      width: 2,
                     ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              // 🃏 Best Hand FIRST
-              Text(
-                'Best Hand: ${_result!['player1_hand']['best_hand']}',
-                style: const TextStyle(color: Colors.black),
-              ),
-
-              Text(
-                'Value: ${_result!['player1_hand']['hand_value']}',
-                style: const TextStyle(color: Colors.black),
-              ),
-
-              Text(
-                'Cards: ${(_result!['player1_hand']['best_five_cards'] as List).join(', ')}',
-                style: const TextStyle(color: Colors.black),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text(
+                            'Player 2',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const Spacer(),
+                          if (_result!['winner'] == 2)
+                            const Icon(Icons.emoji_events,
+                                color: Colors.green, size: 18),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                          'Hand: ${_result!['player2_hand']['best_hand']}'),
+                      Text(
+                          'Value: ${_result!['player2_hand']['hand_value']}'),
+                      Text(
+                          'Cards: ${(_result!['player2_hand']['best_five_cards'] as List).join(', ')}'),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-      ),
 
-      const SizedBox(width: 12),
+          const SizedBox(height: 16),
 
-      // 🔴 PLAYER 2
-      Expanded(
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: _result!['winner'] == 2
-                ? Colors.green.shade600
-                : Colors.red.shade100,
-            borderRadius: BorderRadius.circular(8),
+          // TIE OR WINNER TEXT
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _result!['winner'] == 0
+                  ? Colors.grey.shade300
+                  : Colors.green.shade200,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              _result!['winner'] == 0
+                  ? 'Tie!'
+                  : 'Winner: Player ${_result!['winner']}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Player 2',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  if (_result!['winner'] == 2)
-                    const Text(
-                      'WINNER',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              // 🃏 Best Hand FIRST
-              Text(
-                'Best Hand: ${_result!['player2_hand']['best_hand']}',
-                style: const TextStyle(color: Colors.black),
-              ),
-
-              Text(
-                'Value: ${_result!['player2_hand']['hand_value']}',
-                style: const TextStyle(color: Colors.black),
-              ),
-
-              Text(
-                'Cards: ${(_result!['player2_hand']['best_five_cards'] as List).join(', ')}',
-                style: const TextStyle(color: Colors.black),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  ),
-
-  const SizedBox(height: 16),
-
-  // ⚪ Tie
-  if (_result!['winner'] == 0)
-    Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade300,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Text(
-        'Tie!',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: Colors.black,
-        ),
+        ],
       ),
     ),
+  ),
 ],
         ],
       ),
@@ -1342,10 +1225,3 @@ class _ProbabilityTabState extends State<ProbabilityTab> {
     );
   }
 }
-
-
-
-
-
-
-
